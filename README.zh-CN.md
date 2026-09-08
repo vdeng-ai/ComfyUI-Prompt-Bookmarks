@@ -135,11 +135,12 @@ Prompt Bookmarks 希望保持小而专注，因此不会扩展成：
 
 ## 语言
 
-可从侧边栏齿轮菜单，或者 ComfyUI Application Settings 的 `PromptBookmarks` 分类中选择：
+Prompt Bookmarks 直接跟随 ComfyUI 的全局**语言**设置，不再提供独立的插件语言选择器。
 
-- **自动**：尽量跟随 ComfyUI / 浏览器语言
-- **简体中文**
-- **English**
+- 英文作为源码语言和 fallback。
+- 简体中文通过 ComfyUI 官方 custom-node locale 机制（`locales/zh/main.json`）提供。
+
+在 ComfyUI Application Settings 中切换语言后，侧边栏会自动更新。
 
 ## 自动预览关联
 

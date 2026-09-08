@@ -3,7 +3,6 @@ import { api } from "../../scripts/api.js";
 
 const EXTENSION_NAME = "vdeng.PromptBookmarks";
 const API_BASE = "/prompt-bookmarks";
-const LANG_SETTING = "PromptBookmarks.Language";
 const AUTOLINK_SETTING = "PromptBookmarks.AutoLinkMedia";
 const SORT_SETTING = "PromptBookmarks.SortMode";
 const AUTOPLAY_SETTING = "PromptBookmarks.PreviewAutoplay";
@@ -21,108 +20,12 @@ const state = {
   search: "",
   sort: "recent",
   lastWorkflowKey: "",
-  lastLanguage: "",
+  lastLocale: "",
   autoPromptedWorkflowKey: "",
   syncTimer: null,
 };
 
-const I18N = {
-  "zh-CN": {
-    title: "提示词收藏",
-    tooltip: "个人提示词收藏夹",
-    currentWorkflow: "当前工作流",
-    allWorkflows: "全部工作流",
-    noActiveWorkflow: "未打开工作流",
-    untitledWorkflow: "未命名工作流",
-    search: "搜索提示词...",
-    all: "全部",
-    saveCurrent: "＋ 收藏当前提示词",
-    configure: "选择提示词字段",
-    configureTitle: "选择要收藏的提示词",
-    configureDesc: "插件已自动发现当前工作流中可编辑的文本字段。勾选需要一起收藏和恢复的字段即可，不需要填写节点编号。",
-    autoDetected: "推荐",
-    locate: "定位",
-    noTextWidgets: "没有发现可编辑的文本字段",
-    noTextWidgetsDetail: "当前层级没有可直接编辑的字符串字段。组合节点/子图请先将需要的文本字段暴露到外层。",
-    cancel: "取消",
-    saveSelection: "保存选择",
-    selectedCount: "已选择 {count} 个字段",
-    selectionSaved: "提示词字段已保存",
-    fieldConfigured: "已配置 {count} 个字段",
-    nothingToSave: "没有可收藏的内容",
-    missingConfiguredFields: "当前工作流没有匹配到已配置字段，请重新选择提示词字段。",
-    bookmarkName: "收藏名称",
-    bookmarkNamePlaceholder: "例如：女孩自然回头",
-    groupOptional: "分组（可选）",
-    groupPlaceholder: "例如：人物 / 运镜 / 产品",
-    fieldsToSave: "将收藏以下字段",
-    createBookmark: "收藏",
-    promptBookmarked: "已收藏提示词",
-    duplicatePromptTitle: "已存在同名收藏",
-    duplicatePromptDetail: "分组“{group}”中已经有“{name}”。请选择覆盖原收藏，或返回修改名称。",
-    overwriteBookmark: "覆盖原收藏",
-    renameBookmark: "修改名称",
-    promptOverwritten: "已覆盖提示词",
-    ungrouped: "未分组",
-    apply: "应用",
-    copy: "复制",
-    delete: "删除",
-    deleteConfirm: "删除“{name}”？生成文件不会被删除。",
-    deleteGroupConfirm: "删除空分组“{name}”？",
-    groupDeleted: "分组已删除",
-    renameGroup: "重命名分组",
-    renameGroupPrompt: "输入新的分组名称：",
-    groupRenamed: "分组已重命名",
-    groupNameExists: "已存在同名分组",
-    promptApplied: "提示词已应用",
-    appliedDetail: "已更新 {applied} 个字段{missing}",
-    missingSuffix: "，{count} 个字段未找到",
-    copied: "已复制",
-    copyFailed: "复制失败",
-    mediaCount: "{count} 个预览",
-    previewUnavailable: "预览文件已失效",
-    sort: "排序",
-    sortRecent: "最近使用",
-    sortCreated: "最近收藏",
-    sortName: "名称",
-    sortUsed: "使用次数",
-    backup: "数据备份",
-    exportBackup: "导出 JSON",
-    importBackup: "导入 JSON",
-    backupExported: "备份已导出",
-    backupImported: "备份已导入",
-    importBackupConfirm: "导入备份？同 ID 的收藏会更新，其他现有数据会保留。",
-    importConflictTitle: "发现同名收藏",
-    importConflictDetail: "检测到 {count} 条“同工作流 + 同分组 + 同名”收藏。请选择本次导入统一采用的处理方式。",
-    importOverwriteSameName: "覆盖同名",
-    importKeepBoth: "保留两条",
-    importSkipDuplicates: "跳过重复",
-    invalidBackup: "备份文件无效",
-    previewAutoplay: "视频预览自动播放",
-    workflow: "工作流",
-    openWorkflow: "打开一个工作流后即可使用提示词收藏。",
-    noBindings: "还没有选择这个工作流需要收藏的提示词字段。",
-    chooseFields: "选择提示词字段",
-    noMatch: "没有符合搜索条件的提示词。",
-    noSaved: "还没有收藏提示词。",
-    settings: "设置",
-    language: "语言",
-    languageAuto: "跟随 ComfyUI / 浏览器",
-    languageZh: "简体中文",
-    languageEn: "English",
-    selectAll: "全选",
-    clearAll: "清空",
-    autoLink: "自动关联生成结果",
-    promptFields: "提示词字段",
-    reselect: "重新选择",
-    close: "关闭",
-    locateFailed: "无法定位节点",
-    exposedOnly: "当前版本仅处理当前画布及组合节点/子图对外暴露的可编辑字段。",
-    saveBeforeBookmark: "第一次收藏前，需要先选择哪些文本字段属于这组提示词。",
-    manualAddBtn: "＋ 手动新建",
-    manualAddPrompt: "手动新建提示词",
-  },
-  "en-US": {
+const ENGLISH_STRINGS = {
     title: "Prompt Bookmarks",
     tooltip: "Personal prompt bookmarks",
     currentWorkflow: "Current workflow",
@@ -203,10 +106,6 @@ const I18N = {
     noMatch: "No prompts match your search.",
     noSaved: "No saved prompts yet.",
     settings: "Settings",
-    language: "Language",
-    languageAuto: "Follow ComfyUI / browser",
-    languageZh: "简体中文",
-    languageEn: "English",
     selectAll: "Select all",
     clearAll: "Clear all",
     autoLink: "Automatically link generated media",
@@ -216,35 +115,63 @@ const I18N = {
     locateFailed: "Could not locate node",
     exposedOnly: "This version only works with editable fields visible on the current canvas or exposed by group nodes/subgraphs.",
     saveBeforeBookmark: "Before the first bookmark, choose which text fields belong to this prompt set.",
-  },
 };
+
+let localeCatalog = null;
+let localeCatalogPromise = null;
 
 function settingGet(id, fallback = null) {
   try { return app.extensionManager?.setting?.get?.(id) ?? fallback; } catch (_) { return fallback; }
 }
-function language() {
-  const configured = settingGet(LANG_SETTING, "auto");
-  if (configured === "zh-CN" || configured === "en-US") return configured;
-  const comfyLocale = settingGet("Comfy.Locale", "") || settingGet("Comfy.Locale.Language", "");
-  const raw = String(comfyLocale || navigator.language || "en-US").toLowerCase();
-  return raw.startsWith("zh") ? "zh-CN" : "en-US";
+function localeCandidates() {
+  const configured = String(settingGet("Comfy.Locale", "") || settingGet("Comfy.Locale.Language", "") || "en").trim().replaceAll("_", "-");
+  const lower = configured.toLowerCase();
+  const candidates = configured ? [configured] : [];
+  if (lower.startsWith("zh")) candidates.push("zh");
+  else if (configured.includes("-")) candidates.push(configured.split("-")[0]);
+  candidates.push("en");
+  return [...new Set(candidates)];
+}
+function activeLocaleKey() { return localeCandidates()[0] || "en"; }
+function digString(root, path) {
+  let current = root;
+  for (const part of path.split(".")) {
+    if (!current || typeof current !== "object") return undefined;
+    current = current[part];
+  }
+  return typeof current === "string" ? current : undefined;
+}
+async function ensureI18nReady() {
+  if (localeCatalog) return;
+  if (!localeCatalogPromise) {
+    localeCatalogPromise = (async () => {
+      try {
+        if (typeof api.getCustomNodesI18n === "function") localeCatalog = await api.getCustomNodesI18n();
+        else {
+          const response = await api.fetchApi("/i18n");
+          if (!response.ok) throw new Error(`/i18n HTTP ${response.status}`);
+          localeCatalog = await response.json();
+        }
+      } catch (err) {
+        console.warn("[Prompt Bookmarks] locale catalog unavailable; using English fallback", err);
+        localeCatalog = {};
+      }
+    })();
+  }
+  await localeCatalogPromise;
 }
 function t(key, vars = {}) {
-  let value = I18N[language()]?.[key] ?? I18N["en-US"]?.[key] ?? key;
+  let value;
+  for (const locale of localeCandidates()) {
+    value = digString(localeCatalog?.[locale]?.promptBookmarks, key);
+    if (value !== undefined) break;
+  }
+  value ??= ENGLISH_STRINGS[key] ?? key;
   for (const [name, replacement] of Object.entries(vars)) value = value.replaceAll(`{${name}}`, String(replacement));
   return value;
 }
 function refreshExtensionLabels() {
   const settings = app.extensionManager?.setting?.settings;
-  const langSetting = settings?.[LANG_SETTING];
-  if (langSetting) {
-    langSetting.name = t("language");
-    langSetting.options = [
-      { value: "auto", text: t("languageAuto") },
-      { value: "zh-CN", text: t("languageZh") },
-      { value: "en-US", text: t("languageEn") },
-    ];
-  }
   const autoLinkSetting = settings?.[AUTOLINK_SETTING];
   if (autoLinkSetting) autoLinkSetting.name = t("autoLink");
   const sortSetting = settings?.[SORT_SETTING];
@@ -740,16 +667,6 @@ async function importBackup() {
 
 function showSettings() {
   const dlg = openDialog(t("settings"));
-  const languageRow = document.createElement("div"); languageRow.className = "pb-settings-row";
-  const languageText = document.createElement("div"); languageText.textContent = t("language");
-  const languageSelect = document.createElement("select"); languageSelect.className = "pb-select";
-  for (const [value, label] of [["auto", t("languageAuto")], ["zh-CN", t("languageZh")], ["en-US", t("languageEn")]]) {
-    const option = document.createElement("option"); option.value = value; option.textContent = label; languageSelect.appendChild(option);
-  }
-  languageSelect.value = settingGet(LANG_SETTING, "auto");
-  languageSelect.onchange = async () => { await app.extensionManager?.setting?.set?.(LANG_SETTING, languageSelect.value); refreshExtensionLabels(); dlg.overlay.remove(); render(); showSettings(); };
-  languageRow.append(languageText, languageSelect); dlg.body.appendChild(languageRow);
-
   const autoRow = document.createElement("div"); autoRow.className = "pb-settings-row";
   const autoText = document.createElement("div"); autoText.textContent = t("autoLink");
   const auto = document.createElement("input"); auto.type = "checkbox"; auto.checked = settingGet(AUTOLINK_SETTING, true) !== false;
@@ -884,10 +801,10 @@ function render() {
 }
 
 async function syncActiveWorkflow(force = false) {
-  const current = activeWorkflowInfo(); const key = current ? `${current.sourceId}|${current.path}|${current.name}` : ""; const lang = language();
-  if (!force && key === state.lastWorkflowKey && lang === state.lastLanguage) return;
-  if (!force && key === state.lastWorkflowKey && lang !== state.lastLanguage) { state.lastLanguage = lang; refreshExtensionLabels(); render(); return; }
-  state.lastWorkflowKey = key; state.lastLanguage = lang; state.workflow = current; state.groupId = null; state.allGroupName = null; await loadData();
+  const current = activeWorkflowInfo(); const key = current ? `${current.sourceId}|${current.path}|${current.name}` : ""; const locale = activeLocaleKey();
+  if (!force && key === state.lastWorkflowKey && locale === state.lastLocale) return;
+  if (!force && key === state.lastWorkflowKey && locale !== state.lastLocale) { state.lastLocale = locale; refreshExtensionLabels(); render(); return; }
+  state.lastWorkflowKey = key; state.lastLocale = locale; state.workflow = current; state.groupId = null; state.allGroupName = null; await loadData();
 }
 function extractPromptGraph(history) {
   const p = history?.prompt;
@@ -1019,14 +936,6 @@ async function onExecutionSuccess(event) {
 app.registerExtension({
   name: EXTENSION_NAME,
   settings: [
-    {
-      id: LANG_SETTING,
-      name: "Language",
-      type: "combo",
-      options: [{ value: "auto", text: "Auto" }, { value: "zh-CN", text: "简体中文" }, { value: "en-US", text: "English" }],
-      defaultValue: "auto",
-      onChange: () => setTimeout(() => { refreshExtensionLabels(); render(); }, 0),
-    },
     { id: AUTOLINK_SETTING, name: "Automatically link generated media", type: "boolean", defaultValue: true },
     {
       id: SORT_SETTING,
@@ -1045,6 +954,7 @@ app.registerExtension({
     },
   ],
   async setup() {
+    await ensureI18nReady();
     state.sort = settingGet(SORT_SETTING, "recent") || "recent";
     injectStyles();
     refreshExtensionLabels();

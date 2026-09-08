@@ -2,6 +2,13 @@
 
 All notable changes to ComfyUI Prompt Bookmarks are documented here.
 
+## 0.2.1 — 2026-09-08
+
+### Changed
+
+- Replaced the plugin-specific language selector and inline bilingual translation table with ComfyUI's official custom-node locale system.
+- English UI strings are now the source/fallback; Simplified Chinese is provided through `locales/zh/main.json` and follows ComfyUI's global locale setting.
+
 ## 0.2.0 — 2026-08-23
 
 ### Added

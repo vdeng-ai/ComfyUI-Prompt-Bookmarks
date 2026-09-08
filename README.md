@@ -127,11 +127,12 @@ For exposed fields, Prompt Bookmarks stores a lightweight binding key based on t
 
 ## Language
 
-Use the sidebar gear menu or the PromptBookmarks section in ComfyUI Application Settings:
+Prompt Bookmarks follows ComfyUI's global **Language** setting. There is no separate plugin language selector.
 
-- **Auto** — follows the ComfyUI/browser language when possible
-- **简体中文**
-- **English**
+- English is the source language and fallback.
+- Simplified Chinese is provided through ComfyUI's official custom-node locale system (`locales/zh/main.json`).
+
+Change the language in ComfyUI Application Settings and the sidebar will update automatically.
 
 ## Automatic previews
 
